@@ -1,0 +1,81 @@
+package com.klef.fsad.exam;
+
+import jakarta.persistence.*;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+import org.hibernate.query.Query;
+
+import java.util.Date;
+
+@Entity
+@Table(name = "payment")
+class Payment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    @Column(name="name", nullable=false)
+    private String name;
+
+    @Temporal(TemporalType.DATE)
+    @Column(name="date", nullable=false)
+    private Date date;
+
+    @Column(name="status", nullable=false)
+    private String status;
+
+    @Column(name="amount", nullable=false)
+    private double amount;
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public Date getDate() { return date; }
+    public void setDate(Date date) { this.date = date; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public double getAmount() { return amount; }
+    public void setAmount(double amount) { this.amount = amount; }
+}
+
+public class ClientDemo {
+    public static void main(String[] args) {
+        SessionFactory factory = new Configuration().configure().buildSessionFactory();
+        Session session = factory.openSession();
+
+        Transaction tx1 = session.beginTransaction();
+        Payment payment = new Payment();
+        payment.setName("Sai Kumar");
+        payment.setDate(new Date());
+        payment.setStatus("Completed");
+        payment.setAmount(2500.00);
+
+        session.persist(payment);
+        tx1.commit();
+        System.out.println("Record Inserted Successfully!");
+
+        Transaction tx2 = session.beginTransaction();
+        String hql = "DELETE FROM Payment WHERE id = :pid";
+        Query query = session.createQuery(hql);
+        query.setParameter("pid", payment.getId()); // deleting the same record
+        int result = query.executeUpdate();
+        tx2.commit();
+
+        if(result > 0) {
+            System.out.println("Record Deleted Successfully!");
+        } else {
+            System.out.println("No Record Found!");
+        }
+
+        session.close();
+        factory.close();
+    }
+}
